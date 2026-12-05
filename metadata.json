@@ -1,0 +1,6 @@
+{
+  "name": "GDG on Campus — Cambridge Institute of Technology",
+  "description": "Official interactive community website for Google Developer Groups (GDG) on Campus at Cambridge Institute of Technology, Bengaluru (gdgcit.in).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

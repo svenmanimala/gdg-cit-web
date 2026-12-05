@@ -1,0 +1,203 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-g-blue: #4285F4;
+  --color-g-red: #EA4335;
+  --color-g-yellow: #FBBC04;
+  --color-g-green: #34A853;
+  --color-g-purple: #7C5CFF;
+}
+
+:root {
+  --font-display: "Plus Jakarta Sans", "Noto Sans", "Liberation Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "DM Sans", "Noto Sans", "Liberation Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --surface-canvas: #FFFFFF;
+  --surface-card: #F8F9FA;
+  --surface-elevated: #FFFFFF;
+  --border-subtle: #E8EAED;
+  --text-primary: #202124;
+  --text-secondary: #5F6368;
+  --dot-grid-color: rgba(32, 33, 36, 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --surface-canvas: #000000;
+  --surface-card: #0A0A0A;
+  --surface-elevated: #141414;
+  --border-subtle: rgba(255, 255, 255, 0.10);
+  --text-primary: #F1F3F4;
+  --text-secondary: #9AA0A6;
+  --dot-grid-color: rgba(255, 255, 255, 0.06);
+  color-scheme: dark;
+}
+
+html {
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--surface-canvas);
+  color: var(--text-primary);
+  transition: background-color 300ms ease, color 300ms ease;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.dark body,
+.dark p,
+.dark li {
+  letter-spacing: 0.008em;
+}
+
+.dot-matrix-bg {
+  background-image: radial-gradient(var(--dot-grid-color) 1.15px, transparent 1.15px);
+  background-size: 20px 20px;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  animation: shimmerSweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.dark .shimmer-surface::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 100%
+  );
+}
+
+@keyframes slowOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-orbit-slow {
+  animation: slowOrbitSpin 42s linear infinite;
+}
+
+.animate-orbit-reverse {
+  animation: slowOrbitSpin 58s linear infinite reverse;
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.animate-float-slow {
+  animation: gentleFloat 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: gentleFloat 7.2s ease-in-out 1.4s infinite;
+}
+
+.ambient-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Smooth horizontal snap scroll without bulky scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Accessible focus outline */
+:focus-visible {
+  outline: 2px solid #4285F4;
+  outline-offset: 2px;
+}
+
+@keyframes terminalBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.animate-terminal-blink {
+  animation: terminalBlink 1.05s steps(1, end) infinite;
+}
+
+@keyframes heroMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-hero-marquee {
+  animation: heroMarquee 22s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .shimmer-surface::after,
+  .animate-orbit-slow,
+  .animate-orbit-reverse,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-terminal-blink,
+  .animate-hero-marquee {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

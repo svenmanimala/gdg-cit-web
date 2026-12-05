@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GDG on Campus — Cambridge Institute of Technology</title>
+    <meta
+      name="description"
+      content="Google Developer Groups on Campus at Cambridge Institute of Technology, Bengaluru. Code together. Build together. — explore our five teams, student leadership, workshops, and ZYNEX hackathon."
+    />
+    <meta property="og:title" content="GDG on Campus — Cambridge Institute of Technology" />
+    <meta
+      property="og:description"
+      content="Google Developer Groups on Campus at Cambridge Institute of Technology, Bengaluru. Learn by doing, build together, and grow through projects."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        window.addEventListener(
+          'error',
+          function (e) {
+            if (e && typeof e.filename === 'string' && e.filename.indexOf('chrome-extension://') === 0) {
+              e.stopImmediatePropagation();
+              e.preventDefault();
+            }
+          },
+          true
+        );
+        try {
+          var stored = localStorage.getItem('gdg-cit-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (stored === 'dark' || (!stored && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white text-[#202124] dark:bg-black dark:text-[#F1F3F4] antialiased selection:bg-[#4285F4]/20 selection:text-[#1A73E8] dark:selection:bg-[#4285F4]/30 dark:selection:text-[#8AB4F8]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
