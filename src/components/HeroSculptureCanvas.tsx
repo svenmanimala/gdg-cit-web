@@ -331,7 +331,7 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
           scheduleNext();
         }
       },
-      { threshold: 0.02 }
+      { rootMargin: '250px 0px', threshold: 0 }
     );
     visibilityObserver.observe(container);
 
@@ -359,14 +359,9 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
 
     let lastTime = performance.now();
     let elapsed = 0;
-    let currentRotY = 0;
+    const initialTrackTilt = (trackIndexRef.current - 1.5) * 0.18;
+    let currentRotY = initialTrackTilt;
     let lastIsDark: boolean | null = null;
-    let scrollPauseUntil = 0;
-
-    const handleScrollYield = () => {
-      scrollPauseUntil = performance.now() + 130;
-    };
-    window.addEventListener('scroll', handleScrollYield, { passive: true });
 
     const renderFrame = (now: number) => {
       if (disposed) return;
@@ -418,14 +413,7 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
       rafId = 0;
       timerId = 0;
       if (disposed || !shouldRunAnimationLoop(isInView, document.hidden, prefersReduced)) return;
-      const now = performance.now();
-      // Yield GPU during active page scrolling so scroll stays locked at 60fps
-      if (!isSoftwareGl && now < scrollPauseUntil) {
-        lastTime = now;
-        scheduleNext();
-        return;
-      }
-      renderFrame(now);
+      renderFrame(performance.now());
       scheduleNext();
     };
 
@@ -459,7 +447,6 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
       if (timerId) window.clearTimeout(timerId);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
-      window.removeEventListener('scroll', handleScrollYield);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
       renderer.domElement.removeEventListener('pointerleave', handlePointerLeave);
@@ -497,7 +484,7 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
     <div
       ref={containerRef}
       data-testid="hero-3d-stage"
-      className="relative h-[360px] w-full overflow-hidden rounded-[28px] border border-[#E8EAED] bg-[#F8F9FA] transition-colors duration-200 dark:border-white/[0.1] dark:bg-[#080808] sm:h-[430px] lg:h-[470px]"
+      className="relative h-[360px] w-full overflow-hidden rounded-[28px] border border-[#E8EAED] bg-[#F8F9FA] [contain:layout_paint] [transform:translateZ(0)] transition-colors duration-200 dark:border-white/[0.1] dark:bg-[#080808] sm:h-[430px] lg:h-[470px]"
     >
       {/* Isolated WebGL mount container */}
       <div

@@ -102,19 +102,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ theme, onNavigate }) =
         </motion.div>
 
         {/* Right 6 Columns: Live Three.js Kinetic GDG Studio Sculpture */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-6"
-        >
+        <div className="lg:col-span-6">
           <HeroSculptureCanvas theme={theme} />
 
           <div className="mt-3 flex items-center justify-between px-1 text-xs text-[#5F6368] dark:text-[#9AA0A6]">
             <span className="font-mono">Think it. Build it.</span>
             <span className="font-mono tabular-nums">gdgcit.in</span>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Full-Width Continuous Marquee Strip below CTAs & 3D Scene */}

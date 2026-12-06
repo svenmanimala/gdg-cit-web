@@ -279,13 +279,11 @@ export default function App() {
           </SectionReveal>
 
           {/* 3. Five Teams, One Curious Community + Expandable Team Members Roster */}
-          <SectionReveal staggerChildren={0.09}>
-            <TeamsSection
-              theme={theme}
-              activeTeamIndex={activeTeamIndex}
-              onChangeTeamIndex={setActiveTeamIndex}
-            />
-          </SectionReveal>
+          <TeamsSection
+            theme={theme}
+            activeTeamIndex={activeTeamIndex}
+            onChangeTeamIndex={setActiveTeamIndex}
+          />
 
           {/* 4. Three Main Core Leaders */}
           <SectionReveal staggerChildren={0.08}>

@@ -3,11 +3,11 @@
  * GDG on Campus — Cambridge Institute of Technology (gdgcit.in).
  *
  * HOW TO UPDATE LATER:
- * - To add a Team Lead or Faculty Advisor: replace `name`, set `photoUrl`
- *   to your image path (e.g. "/images/leads/priya.webp"), and add `socials`.
- * - Any person with `photoUrl: null` or `name: "To be confirmed"` /
- *   `"Name to be added"` automatically renders the animated theme-aware
- *   shimmer placeholder card.
+ * - To add a Team Lead, Co-Lead, SPOC, or Core Member: copy-paste an object
+ *   into `TEAM_ROSTERS[teamId].leaders` or `TEAM_ROSTERS[teamId].teammates`,
+ *   set `name`, `role`, `photoUrl` (e.g. "/assets/aistudio/member.webp"), and `socials`.
+ * - Any person with `photoUrl: null` or `name: "To be added"` / `"To be confirmed"`
+ *   automatically renders the refined blueprint-grid "Photo to be added" shimmer card.
  */
 
 export type BrandAccent = 'blue' | 'red' | 'yellow' | 'green' | 'purple';
@@ -37,6 +37,7 @@ export interface TeamItem {
   id: string;
   index: string;
   name: string;
+  tabLabel: string;
   tagline: string;
   description: string;
   focusAreas: string[];
@@ -167,10 +168,11 @@ export const TEAMS: TeamItem[] = [
     id: 'ai-ml-robotics',
     index: '01',
     name: 'AI/ML & Robotics',
+    tabLabel: 'AI/ML & Robotics',
     tagline: 'Intelligence meets the physical world.',
     description:
       'Applied machine learning, computer vision, autonomous edge prototypes, and embedded intelligence built from first principles.',
-    focusAreas: ['Applied ML', 'Computer Vision', 'Edge Robotics'],
+    focusAreas: ['Applied ML', 'Computer Vision', 'Edge Robotics', 'PyTorch'],
     accent: 'blue',
     iconKey: 'cpu',
   },
@@ -178,10 +180,11 @@ export const TEAMS: TeamItem[] = [
     id: 'web-dev-devops',
     index: '02',
     name: 'Web Development & DevOps',
+    tabLabel: 'Web Dev & DevOps',
     tagline: 'From first commit to production.',
     description:
       'Modern full-stack web engineering, cloud-native deployments, CI/CD pipelines, and resilient distributed systems.',
-    focusAreas: ['Full-Stack Web', 'Cloud & CI/CD', 'System Design'],
+    focusAreas: ['React', 'TypeScript', 'Docker', 'Cloud & CI/CD'],
     accent: 'green',
     iconKey: 'globe',
   },
@@ -189,10 +192,11 @@ export const TEAMS: TeamItem[] = [
     id: 'cybersecurity-blockchain',
     index: '03',
     name: 'Cybersecurity & Blockchain',
+    tabLabel: 'Cybersec & Blockchain',
     tagline: 'Build trust into every layer.',
     description:
       'Capture-the-flag labs, offensive and defensive security audits, zero-trust architecture, and decentralized protocol engineering.',
-    focusAreas: ['AppSec & CTF', 'Cryptography', 'Smart Contracts'],
+    focusAreas: ['AppSec & CTF', 'Cryptography', 'Zero-Trust', 'Smart Contracts'],
     accent: 'red',
     iconKey: 'shield',
   },
@@ -200,10 +204,11 @@ export const TEAMS: TeamItem[] = [
     id: 'marketing-curation',
     index: '04',
     name: 'Marketing & Curation',
+    tabLabel: 'Marketing & Curation',
     tagline: 'Stories that spark participation.',
     description:
       'Event programming, speaker curation, partner outreach, and campus storytelling that brings every workshop to life.',
-    focusAreas: ['Event Strategy', 'Partnerships', 'Editorial'],
+    focusAreas: ['Event Strategy', 'Partnerships', 'Speaker Curation', 'Editorial'],
     accent: 'yellow',
     iconKey: 'megaphone',
   },
@@ -211,10 +216,11 @@ export const TEAMS: TeamItem[] = [
     id: 'social-ux-design',
     index: '05',
     name: 'Social Media & UX Design',
+    tabLabel: 'Social Media & UX Design',
     tagline: 'Interfaces and visuals with clarity.',
     description:
       'Human-centered product design, design systems, motion graphics, and visual campaigns that define how our chapter feels.',
-    focusAreas: ['UX Design Systems', 'Brand Motion', 'Community Media'],
+    focusAreas: ['UX Design Systems', 'Figma', 'Brand Motion', 'Community Media'],
     accent: 'purple',
     iconKey: 'palette',
   },
@@ -1218,11 +1224,11 @@ export const ACCENT_STYLE_MAP: Record<
     glow: 'from-[#FBBC04]/14 via-transparent to-transparent',
   },
   purple: {
-    hex: '#7C5CFF',
-    barBg: 'bg-[#7C5CFF]',
-    softBg: 'bg-[#7C5CFF]/10 dark:bg-[#7C5CFF]/15',
-    softBorder: 'border-[#7C5CFF]/25 dark:border-[#7C5CFF]/30',
-    text: 'text-[#6246EA] dark:text-[#B9A7FF]',
-    glow: 'from-[#7C5CFF]/14 via-transparent to-transparent',
+    hex: '#5E97F6',
+    barBg: 'bg-[#5E97F6]',
+    softBg: 'bg-[#5E97F6]/12 dark:bg-[#5E97F6]/15',
+    softBorder: 'border-[#5E97F6]/30 dark:border-[#5E97F6]/30',
+    text: 'text-[#3367D6] dark:text-[#8AB4F8]',
+    glow: 'from-[#5E97F6]/14 via-transparent to-transparent',
   },
 };

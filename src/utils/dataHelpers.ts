@@ -2,6 +2,8 @@ import type { PersonProfile, TeamRoster } from '../data/siteData';
 
 const PLACEHOLDER_NAMES = new Set([
   'to be confirmed',
+  'to be added',
+  'member to be added',
   'name to be added',
   'tbd',
   'tba',

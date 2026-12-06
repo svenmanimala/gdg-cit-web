@@ -25,6 +25,7 @@ import {
   type CliFilterFlag,
 } from '../utils/eventUtils';
 import { RevealItem } from './SectionReveal';
+import { EventOutlineTrace } from './EventOutlineTrace';
 
 interface EventsSectionProps {
   onNavigateToContact: (prefillTopic?: string) => void;
@@ -147,7 +148,6 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
     () => filterClassifiedEvents(classifiedEvents, activeFilter),
     [classifiedEvents, activeFilter]
   );
-  const hasHoveredEvent = hoveredEventId !== null;
 
   useEffect(() => {
     if (!selectedItem) return;
@@ -180,13 +180,27 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
       id="events"
       className="relative mx-auto max-w-7xl scroll-mt-20 border-t border-[#E8EAED] px-4 py-20 dark:border-white/[0.08] sm:px-6 lg:px-8 lg:py-28"
     >
-      <h2 className="sr-only">Events and Workshops Terminal</h2>
+      <RevealItem className="mb-10 max-w-2xl">
+        <p className="flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.14em] text-[#1A73E8] dark:text-[#8AB4F8]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#4285F4]" aria-hidden="true" />
+          <span>WORKSHOPS &amp; HACKATHONS</span>
+        </p>
+
+        <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-[#202124] sm:text-4xl dark:text-[#F1F3F4]">
+          Events
+        </h2>
+
+        <p className="mt-3 text-base leading-relaxed text-[#5F6368] dark:text-[#9AA0A6]">
+          Hands-on workshops, study jams, and hackathons hosted by GDG on Campus at Cambridge
+          Institute of Technology.
+        </p>
+      </RevealItem>
 
       <RevealItem>
         {/* Interactive Theme-Adaptive CLI Terminal Window (Light & Dark Mode) */}
         <div
           data-testid="events-terminal"
-          className="relative overflow-hidden rounded-[22px] border border-[#DADCE0] bg-[#FFFFFF] text-[#202124] shadow-[0_20px_54px_rgba(32,33,36,0.09)] [contain:layout_paint] transition-colors duration-200 dark:border-white/[0.14] dark:bg-[#06080C] dark:text-[#E8EAED] dark:shadow-[0_28px_80px_rgba(0,0,0,0.85)]"
+          className="relative overflow-hidden rounded-[22px] border border-[#DADCE0] bg-[#F4F5F7] text-[#202124] shadow-[0_20px_54px_rgba(32,33,36,0.09)] [contain:layout_paint] transition-colors duration-200 dark:border-white/[0.14] dark:bg-[#06080C] dark:text-[#E8EAED] dark:shadow-[0_28px_80px_rgba(0,0,0,0.85)]"
         >
           {/* Subtle top 4-color Google hairline glow */}
           <div
@@ -199,17 +213,8 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
             <span className="bg-[#34A853]" />
           </div>
 
-          {/* Single Terminal Spotlight Blur Overlay (GPU-promoted; blurs rest of terminal while hovered row elevates to z-20) */}
-          <div
-            data-testid="terminal-blur-overlay"
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 z-10 bg-[#FAFBFC]/60 backdrop-blur-[3px] will-change-[opacity] transition-opacity duration-150 dark:bg-[#06080C]/65 ${
-              hasHoveredEvent ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-
           {/* macOS-style Terminal Title Bar */}
-          <div className="flex items-center justify-between gap-3 border-b border-[#E8EAED] bg-[#F1F3F4] px-4 py-3 transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0D1017] sm:px-5">
+          <div className="flex items-center justify-between gap-3 border-b border-[#DFE2E6] bg-[#EAECEF] px-4 py-3 transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0D1017] sm:px-5">
             <div className="flex items-center gap-2" aria-hidden="true">
               <span className="h-3 w-3 rounded-full bg-[#FF5F56] shadow-[0_0_4px_rgba(255,95,86,0.35)]" />
               <span className="h-3 w-3 rounded-full bg-[#FFBD2E] shadow-[0_0_4px_rgba(255,189,46,0.35)]" />
@@ -230,7 +235,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
           </div>
 
           {/* Terminal Body */}
-          <div className="bg-[#FAFBFC] p-4 font-mono transition-colors duration-200 dark:bg-[#06080C] sm:p-7 lg:p-8">
+          <div className="bg-[#F4F5F7] p-4 font-mono transition-colors duration-200 dark:bg-[#06080C] sm:p-7 lg:p-8">
             {/* Shell Prompt Header + Blinking Cursor */}
             <div className="flex flex-col justify-between gap-4 border-b border-[#E8EAED] pb-5 dark:border-white/[0.08] md:flex-row md:items-center">
               <div className="min-w-0 text-xs leading-relaxed sm:text-sm md:text-[15px]">
@@ -248,9 +253,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`${
-                    hasHoveredEvent ? '' : 'animate-terminal-blink'
-                  } ml-1.5 inline-block text-[#1A73E8] select-none dark:text-[#8AB4F8]`}
+                  className="animate-terminal-blink ml-1.5 inline-block text-[#1A73E8] select-none dark:text-[#8AB4F8]"
                 >
                   ▋
                 </span>
@@ -292,12 +295,12 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
               </div>
             </div>
 
-            {/* Structured Terminal Event Log Output (no transform so z-20 hovered row floats above z-10 terminal blur overlay) */}
+            {/* Structured Terminal Event Log Output */}
             <div
               key={activeFilter}
               data-testid="cli-events-list"
               onMouseLeave={() => setHoveredEventId(null)}
-              className="mt-4 space-y-1 px-1 sm:px-2"
+              className="mt-5 space-y-3"
             >
               {filteredEvents.length === 0 ? (
                 <div
@@ -330,29 +333,22 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                   </div>
                 </div>
               ) : (
-                filteredEvents.map((item, idx) => {
+                filteredEvents.map((item) => {
                   const { event, computedStatus } = item;
                   const isUpcoming = computedStatus === 'upcoming';
-                  const isHovered = hoveredEventId === event.id;
-                  const isLast = idx === filteredEvents.length - 1;
+                  const isOutlined =
+                    hoveredEventId === event.id || selectedItem?.event.id === event.id;
                   const titleColor = CLI_ACCENT_TEXT[event.accent];
                   const highlightsSummary = event.highlights
                     .map((h) => `${h.label}=${h.value}`)
                     .join(' · ');
 
                   return (
-                    <div
-                      key={event.id}
-                      className={`${isHovered ? 'relative z-20' : ''} ${
-                        !isLast && !isHovered
-                          ? 'border-b border-[#E8EAED] dark:border-white/[0.06]'
-                          : ''
-                      }`}
-                    >
+                    <div key={event.id}>
                       <button
                         type="button"
                         data-testid={`cli-event-row-${event.id}`}
-                        data-popped={isHovered ? 'true' : 'false'}
+                        data-outlined={isOutlined ? 'true' : 'false'}
                         onMouseEnter={() => setHoveredEventId(event.id)}
                         onMouseLeave={() =>
                           setHoveredEventId((prev) => (prev === event.id ? null : prev))
@@ -365,18 +361,18 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                           setHoveredEventId(null);
                           setSelectedItem(item);
                         }}
-                        className={`group relative block w-full rounded-xl border px-3 py-4 text-left transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out will-change-transform focus-visible:outline-none sm:px-4 ${
-                          isHovered
-                            ? 'scale-[1.018] border-[#1A73E8]/40 bg-white shadow-[0_18px_42px_rgba(32,33,36,0.16)] sm:scale-[1.028] dark:border-[#4285F4]/50 dark:bg-[#0F1522] dark:shadow-[0_22px_54px_rgba(0,0,0,0.9)]'
-                            : 'border-transparent bg-transparent'
+                        className={`group relative block w-full rounded-xl border py-4 pl-5 pr-4 text-left transition-colors duration-200 focus-visible:outline-none sm:pl-6 sm:pr-5 ${
+                          isOutlined
+                            ? 'border-transparent bg-white dark:border-transparent dark:bg-[#0B0F18]'
+                            : 'border-[#E1E4E8] bg-white/80 dark:border-white/[0.07] dark:bg-white/[0.015]'
                         }`}
                       >
-                        {/* Left active indicator bar on hover */}
-                        <span
-                          className={`absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-[#1A73E8] transition-opacity duration-200 dark:bg-[#4285F4] ${
-                            isHovered ? 'opacity-100' : 'opacity-0'
-                          }`}
-                          aria-hidden="true"
+                        {/* Thick left resting outline that spreads around top+bottom to meet at right midpoint */}
+                        <EventOutlineTrace
+                          active={isOutlined}
+                          accent={event.accent}
+                          radius={12}
+                          strokeWidth={3.5}
                         />
 
                         {/* Primary Log Header Line */}

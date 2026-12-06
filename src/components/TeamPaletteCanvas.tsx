@@ -519,7 +519,7 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
           scheduleNext();
         }
       },
-      { threshold: 0.02 }
+      { rootMargin: '400px 0px', threshold: 0 }
     );
     visibilityObserver.observe(container);
 
@@ -543,12 +543,6 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
     let lastTime = performance.now();
     let elapsed = 0;
     let lastIsDark: boolean | null = null;
-    let scrollPauseUntil = 0;
-
-    const handleScrollYield = () => {
-      scrollPauseUntil = performance.now() + 120;
-    };
-    window.addEventListener('scroll', handleScrollYield, { passive: true });
 
     const renderFrame = (now: number) => {
       if (disposed) return;
@@ -646,20 +640,7 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       rafId = 0;
       timerId = 0;
       if (disposed || !isInView || document.hidden) return;
-      const now = performance.now();
-      // Yield GPU during rapid page scrolling unless user is actively dragging or rotating turntable
-      if (
-        !isSoftwareGl &&
-        !dragActive &&
-        !activeTransition &&
-        activeIndexRef.current === lastTargetIndex &&
-        now < scrollPauseUntil
-      ) {
-        lastTime = now;
-        scheduleNext();
-        return;
-      }
-      renderFrame(now);
+      renderFrame(performance.now());
       scheduleNext();
     };
 
@@ -690,7 +671,6 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       if (timerId) window.clearTimeout(timerId);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
-      window.removeEventListener('scroll', handleScrollYield);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
       renderer.domElement.removeEventListener('pointermove', handleCanvasHover);
@@ -727,7 +707,7 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       ref={containerRef}
       data-testid="team-palette-3d"
       data-active-team={activeTeam.id}
-      className="relative h-[370px] w-full overflow-hidden rounded-[28px] border border-[#E8EAED] bg-[#F8F9FA] transition-colors duration-200 dark:border-white/[0.1] dark:bg-[#080808] sm:h-[440px] lg:h-[500px]"
+      className="relative h-[370px] w-full overflow-hidden rounded-[28px] border border-[#E8EAED] bg-[#F8F9FA] [contain:layout_paint] [transform:translateZ(0)] transition-colors duration-200 dark:border-white/[0.1] dark:bg-[#080808] sm:h-[440px] lg:h-[500px]"
     >
       <div
         ref={canvasMountRef}
