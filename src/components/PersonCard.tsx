@@ -61,7 +61,7 @@ export const PersonCard: React.FC<PersonCardProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${person.name} on LinkedIn`}
-            className={`inline-flex ${btnSize} items-center justify-center rounded-xl border border-[#E8EAED] bg-white text-[#5F6368] transition-all duration-200 hover:-translate-y-1 hover:border-[#4285F4]/50 hover:text-[#1A73E8] hover:shadow-sm dark:border-white/12 dark:bg-[#141414] dark:text-[#9AA0A6] dark:hover:border-[#4285F4]/60 dark:hover:text-[#8AB4F8]`}
+            className={`inline-flex ${btnSize} items-center justify-center rounded-xl border border-[#E8EAED] bg-white text-[#5F6368] transition-[transform,border-color,color,box-shadow] duration-150 hover:-translate-y-1 hover:border-[#4285F4]/50 hover:text-[#1A73E8] hover:shadow-sm dark:border-white/12 dark:bg-[#141414] dark:text-[#9AA0A6] dark:hover:border-[#4285F4]/60 dark:hover:text-[#8AB4F8]`}
           >
             <Linkedin className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -72,7 +72,7 @@ export const PersonCard: React.FC<PersonCardProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${person.name} on GitHub`}
-            className={`inline-flex ${btnSize} items-center justify-center rounded-xl border border-[#E8EAED] bg-white text-[#5F6368] transition-all duration-200 hover:-translate-y-1 hover:border-[#202124]/40 hover:text-[#202124] hover:shadow-sm dark:border-white/12 dark:bg-[#141414] dark:text-[#9AA0A6] dark:hover:border-white/40 dark:hover:text-white`}
+            className={`inline-flex ${btnSize} items-center justify-center rounded-xl border border-[#E8EAED] bg-white text-[#5F6368] transition-[transform,border-color,color,box-shadow] duration-150 hover:-translate-y-1 hover:border-[#202124]/40 hover:text-[#202124] hover:shadow-sm dark:border-white/12 dark:bg-[#141414] dark:text-[#9AA0A6] dark:hover:border-white/40 dark:hover:text-white`}
           >
             <Github className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -83,7 +83,7 @@ export const PersonCard: React.FC<PersonCardProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${person.name} on Instagram`}
-            className={`inline-flex ${btnSize} items-center justify-center rounded-xl border border-[#E8EAED] bg-white text-[#5F6368] transition-all duration-200 hover:-translate-y-1 hover:border-[#EA4335]/50 hover:text-[#D93025] hover:shadow-sm dark:border-white/12 dark:bg-[#141414] dark:text-[#9AA0A6] dark:hover:border-[#EA4335]/60 dark:hover:text-[#F28B82]`}
+            className={`inline-flex ${btnSize} items-center justify-center rounded-xl border border-[#E8EAED] bg-white text-[#5F6368] transition-[transform,border-color,color,box-shadow] duration-150 hover:-translate-y-1 hover:border-[#EA4335]/50 hover:text-[#D93025] hover:shadow-sm dark:border-white/12 dark:bg-[#141414] dark:text-[#9AA0A6] dark:hover:border-[#EA4335]/60 dark:hover:text-[#F28B82]`}
           >
             <Instagram className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -97,7 +97,7 @@ export const PersonCard: React.FC<PersonCardProps> = ({
       <motion.article
         {...motionRevealProps}
         transition={{ duration: 0.36, delay, ease: [0.16, 1, 0.3, 1] }}
-        className={`group relative flex flex-col overflow-hidden rounded-3xl border border-[#E8EAED] bg-[#F8F9FA] p-5 transition-all duration-300 ease-out hover:z-10 hover:-translate-y-1.5 hover:scale-[1.01] hover:bg-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:hover:bg-[#121212] sm:flex-row sm:items-center sm:gap-6 sm:p-6 ${hoverGlow}`}
+        className={`group relative flex flex-col overflow-hidden rounded-3xl border border-[#E8EAED] bg-[#F8F9FA] p-5 transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:z-10 hover:-translate-y-1.5 hover:scale-[1.01] hover:bg-white dark:border-white/[0.1] dark:bg-[#0A0A0A] dark:hover:bg-[#121212] sm:flex-row sm:items-center sm:gap-6 sm:p-6 ${hoverGlow}`}
       >
         {/* Subtle ambient corner glow fading in on hover */}
         <span
@@ -173,7 +173,7 @@ export const PersonCard: React.FC<PersonCardProps> = ({
     <motion.article
       {...motionRevealProps}
       transition={{ duration: 0.36, delay, ease: [0.16, 1, 0.3, 1] }}
-      className={`group relative flex flex-col overflow-hidden rounded-3xl border bg-[#F8F9FA] transition-all duration-300 ease-out hover:z-10 hover:-translate-y-2 hover:scale-[1.015] hover:bg-white dark:bg-[#0A0A0A] dark:hover:bg-[#121212] ${hoverGlow} ${
+      className={`group relative flex flex-col overflow-hidden rounded-3xl border bg-[#F8F9FA] transition-[transform,border-color,background-color,box-shadow] duration-200 ease-out hover:z-10 hover:-translate-y-2 hover:scale-[1.015] hover:bg-white dark:bg-[#0A0A0A] dark:hover:bg-[#121212] ${hoverGlow} ${
         highlighted
           ? 'border-[#4285F4] ring-2 ring-[#4285F4]/30 dark:border-[#4285F4]'
           : 'border-[#E8EAED] dark:border-white/[0.1]'

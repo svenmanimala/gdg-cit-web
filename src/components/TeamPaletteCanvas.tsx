@@ -24,6 +24,7 @@ import {
   detectSoftwareWebGL,
   isWebGLAvailable,
   scheduleAfterSoftwareDraw,
+  syncStageClearColor,
 } from '../utils/webglHelpers';
 import {
   buildTeamFocalSculpture,
@@ -99,14 +100,14 @@ function buildTeamSculpture(
 
   // Shared Architectural Palette Disc Pedestal (pivoted cleanly at base)
   const baseDisc = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.92, 1.02, 0.24, 32),
+    new THREE.CylinderGeometry(0.92, 1.02, 0.24, 24),
     mats.matteBaseMat
   );
   baseDisc.position.y = 0.12;
   group.add(baseDisc);
 
   const rimRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.94, 0.045, 14, 42),
+    new THREE.TorusGeometry(0.94, 0.045, 10, 32),
     mats.accentMat
   );
   rimRing.rotation.x = Math.PI / 2;
@@ -158,12 +159,17 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
   const themeRef = useRef<ThemeMode>(theme);
   const activeIndexRef = useRef<number>(activeIndex);
   const onSelectRef = useRef(onSelectIndex);
+  const syncThemeRef = useRef<(() => void) | null>(null);
   const [webglReady, setWebglReady] = useState(true);
   const [hoveredTeamName, setHoveredTeamName] = useState<string | null>(null);
 
   themeRef.current = theme;
   activeIndexRef.current = activeIndex;
   onSelectRef.current = onSelectIndex;
+
+  useEffect(() => {
+    syncThemeRef.current?.();
+  }, [theme]);
 
   useEffect(() => {
     if (!isWebGLAvailable()) {
@@ -206,19 +212,13 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
 
     const keyLight = new THREE.DirectionalLight(0xfff4e0, 1.85);
     keyLight.position.set(6, 9, 7);
-    if (!isSoftwareGl) {
-      keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024);
-      keyLight.shadow.bias = -0.0005;
-      keyLight.shadow.normalBias = 0.02;
-    }
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.9);
     rimLight.position.set(-7, 4, -5);
     scene.add(rimLight);
 
-    // Shared Studio Materials
+    // Shared Studio Materials (calibrated PBR MeshStandardMaterial for crisp sheen & low GPU cost)
     const brushedMetalMat = new THREE.MeshStandardMaterial({
       color: 0xcbd5e1,
       metalness: 0.88,
@@ -239,12 +239,11 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       roughness: 0.65,
     });
 
-    const darkGlassMat = new THREE.MeshPhysicalMaterial({
+    const darkGlassMat = new THREE.MeshStandardMaterial({
       color: 0x111827,
-      metalness: 0.28,
-      roughness: 0.18,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.12,
+      metalness: 0.34,
+      roughness: 0.14,
+      envMapIntensity: 0.95,
     });
 
     const glowWhiteMat = new THREE.MeshStandardMaterial({
@@ -275,14 +274,14 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
 
     // Beveled Studio Palette Platter Ring
     const outerPlatter = new THREE.Mesh(
-      new THREE.CylinderGeometry(4.05, 4.22, 0.22, 64),
+      new THREE.CylinderGeometry(4.05, 4.22, 0.22, 48),
       mattePlatterMat
     );
     outerPlatter.position.y = -0.13;
     turntableRoot.add(outerPlatter);
 
     const trackRing = new THREE.Mesh(
-      new THREE.TorusGeometry(RADIUS, 0.045, 14, 72),
+      new THREE.TorusGeometry(RADIUS, 0.045, 10, 56),
       brushedMetalMat
     );
     trackRing.rotation.x = Math.PI / 2;
@@ -292,17 +291,17 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
     // Central Hub Column with 4-Color Accent Collar
     const hubGroup = new THREE.Group();
     const hubPillar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.55, 0.78, 0.56, 32),
+      new THREE.CylinderGeometry(0.55, 0.78, 0.56, 24),
       brushedMetalMat
     );
     hubPillar.position.y = 0.28;
     const hubCrown = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.38, 0),
-      new THREE.MeshPhysicalMaterial({
+      new THREE.MeshStandardMaterial({
         color: 0x4285f4,
-        roughness: 0.2,
-        metalness: 0.25,
-        clearcoat: 0.8,
+        roughness: 0.18,
+        metalness: 0.3,
+        envMapIntensity: 0.9,
       })
     );
     hubCrown.position.y = 1.02;
@@ -324,17 +323,16 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
     scene.add(groundShadow);
 
     // Build 5 Interactive Team Stations
-    const accentMaterials: THREE.MeshPhysicalMaterial[] = [];
+    const accentMaterials: THREE.MeshStandardMaterial[] = [];
     const dialTextures: THREE.CanvasTexture[] = [];
     const hitProxies: THREE.Mesh[] = [];
     const stations = TEAMS.map((team, idx) => {
       const hex = ACCENT_STYLE_MAP[team.accent].hex;
-      const accentMat = new THREE.MeshPhysicalMaterial({
+      const accentMat = new THREE.MeshStandardMaterial({
         color: new THREE.Color(hex),
-        roughness: 0.26,
-        metalness: 0.16,
-        clearcoat: 0.68,
-        clearcoatRoughness: 0.16,
+        roughness: 0.22,
+        metalness: 0.18,
+        envMapIntensity: 0.85,
         bumpMap: grainTexture,
         bumpScale: 0.006,
       });
@@ -405,26 +403,19 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       pointerNdc.y = -(((clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
     };
 
-    const handlePointerDown = (e: PointerEvent) => {
-      dragActive = true;
-      dragStartX = e.clientX;
-      dragMoved = false;
-      dragAngleOffset = 0;
-      renderer.domElement.style.cursor = 'grabbing';
+    const handleDragMove = (e: PointerEvent) => {
+      if (!dragActive) return;
+      const dx = e.clientX - dragStartX;
+      if (Math.abs(dx) > 6) {
+        dragMoved = true;
+      }
+      dragAngleOffset = dx * 0.0085;
     };
 
-    const handlePointerMove = (e: PointerEvent) => {
-      if (dragActive) {
-        const dx = e.clientX - dragStartX;
-        if (Math.abs(dx) > 6) {
-          dragMoved = true;
-        }
-        dragAngleOffset = dx * 0.0085;
-        return;
-      }
-
+    const handleCanvasHover = (e: PointerEvent) => {
+      if (dragActive || !isInView) return;
       const now = performance.now();
-      if (now - lastHoverAt < 50) return;
+      if (now - lastHoverAt < 75) return;
       lastHoverAt = now;
 
       updateNdc(e.clientX, e.clientY);
@@ -440,9 +431,18 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       }
     };
 
+    const handleCanvasLeave = () => {
+      if (!dragActive) {
+        renderer.domElement.style.cursor = 'grab';
+        setHoveredTeamName((prev) => (prev === null ? prev : null));
+      }
+    };
+
     const handlePointerUp = (e: PointerEvent) => {
       if (!dragActive) return;
       dragActive = false;
+      window.removeEventListener('pointermove', handleDragMove);
+      window.removeEventListener('pointerup', handlePointerUp);
       renderer.domElement.style.cursor = 'grab';
 
       if (dragMoved) {
@@ -467,6 +467,16 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       }
     };
 
+    const handlePointerDown = (e: PointerEvent) => {
+      dragActive = true;
+      dragStartX = e.clientX;
+      dragMoved = false;
+      dragAngleOffset = 0;
+      renderer.domElement.style.cursor = 'grabbing';
+      window.addEventListener('pointermove', handleDragMove, { passive: true });
+      window.addEventListener('pointerup', handlePointerUp);
+    };
+
     const handleWheel = (e: WheelEvent) => {
       // Respond to horizontal trackpad swipe or Shift+wheel to revolve teams without blocking page scroll
       const horizontalIntent = Math.abs(e.deltaX) > Math.abs(e.deltaY) || e.shiftKey;
@@ -480,8 +490,8 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
     };
 
     renderer.domElement.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('pointerup', handlePointerUp);
+    renderer.domElement.addEventListener('pointermove', handleCanvasHover, { passive: true });
+    renderer.domElement.addEventListener('pointerleave', handleCanvasLeave);
     renderer.domElement.addEventListener('wheel', handleWheel, { passive: false });
 
     const resizeObserver = new ResizeObserver(() => {
@@ -497,7 +507,13 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
 
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
-        isInView = Boolean(entries[0]?.isIntersecting);
+        const nextInView = Boolean(entries[0]?.isIntersecting);
+        const becameVisible = nextInView && !isInView;
+        isInView = nextInView;
+        if (becameVisible && !document.hidden && !disposed) {
+          lastTime = performance.now();
+          renderFrame(lastTime);
+        }
         if (isInView && !document.hidden && !disposed && !rafId && !timerId) {
           lastTime = performance.now();
           scheduleNext();
@@ -526,6 +542,13 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
 
     let lastTime = performance.now();
     let elapsed = 0;
+    let lastIsDark: boolean | null = null;
+    let scrollPauseUntil = 0;
+
+    const handleScrollYield = () => {
+      scrollPauseUntil = performance.now() + 120;
+    };
+    window.addEventListener('scroll', handleScrollYield, { passive: true });
 
     const renderFrame = (now: number) => {
       if (disposed) return;
@@ -533,12 +556,16 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       lastTime = now;
       elapsed += dt;
 
-      // Sync theme-responsive studio finishes without recreating renderer
+      // Sync theme-responsive studio finishes & opaque clear color only when theme changes
       const isDark = themeRef.current === 'dark';
-      mattePlatterMat.color.setHex(isDark ? 0x0d0d0f : 0xf1f5f9);
-      stationBaseMat.color.setHex(isDark ? 0x161618 : 0xffffff);
-      brushedMetalMat.color.setHex(isDark ? 0xe2e8f0 : 0x94a3b8);
-      hemi.intensity = isDark ? 0.85 : 1.08;
+      if (isDark !== lastIsDark) {
+        lastIsDark = isDark;
+        syncStageClearColor(renderer, isDark);
+        mattePlatterMat.color.setHex(isDark ? 0x0d0d0f : 0xf1f5f9);
+        stationBaseMat.color.setHex(isDark ? 0x161618 : 0xffffff);
+        brushedMetalMat.color.setHex(isDark ? 0xe2e8f0 : 0x94a3b8);
+        hemi.intensity = isDark ? 0.85 : 1.08;
+      }
 
       const targetIndex = activeIndexRef.current;
       const targetBaseAngle = getTargetPaletteAngle(targetIndex, TEAMS.length);
@@ -607,7 +634,7 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       // Sync central hub crown color to the active team accent
       const activeHex = ACCENT_STYLE_MAP[TEAMS[targetIndex].accent].hex;
       targetHubColor.set(activeHex);
-      (hubCrown.material as THREE.MeshPhysicalMaterial).color.lerp(
+      (hubCrown.material as THREE.MeshStandardMaterial).color.lerp(
         targetHubColor,
         1 - Math.exp(-6 * dt)
       );
@@ -619,7 +646,20 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       rafId = 0;
       timerId = 0;
       if (disposed || !isInView || document.hidden) return;
-      renderFrame(performance.now());
+      const now = performance.now();
+      // Yield GPU during rapid page scrolling unless user is actively dragging or rotating turntable
+      if (
+        !isSoftwareGl &&
+        !dragActive &&
+        !activeTransition &&
+        activeIndexRef.current === lastTargetIndex &&
+        now < scrollPauseUntil
+      ) {
+        lastTime = now;
+        scheduleNext();
+        return;
+      }
+      renderFrame(now);
       scheduleNext();
     };
 
@@ -634,18 +674,28 @@ export const TeamPaletteCanvas: React.FC<TeamPaletteCanvasProps> = ({
       }
     };
 
+    syncThemeRef.current = () => {
+      if (!disposed) {
+        renderFrame(performance.now());
+      }
+    };
+
     renderFrame(performance.now());
     scheduleNext();
 
     return () => {
       disposed = true;
+      syncThemeRef.current = null;
       if (rafId) window.cancelAnimationFrame(rafId);
       if (timerId) window.clearTimeout(timerId);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
+      window.removeEventListener('scroll', handleScrollYield);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('pointermove', handlePointerMove);
+      renderer.domElement.removeEventListener('pointermove', handleCanvasHover);
+      renderer.domElement.removeEventListener('pointerleave', handleCanvasLeave);
+      window.removeEventListener('pointermove', handleDragMove);
       window.removeEventListener('pointerup', handlePointerUp);
       renderer.domElement.removeEventListener('wheel', handleWheel);
 

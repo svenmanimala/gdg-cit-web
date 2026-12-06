@@ -34,18 +34,38 @@ export const Navbar: React.FC<NavbarProps> = memo(
       return () => window.removeEventListener('keydown', onKeyDown);
     }, []);
 
-    // Direct-DOM scroll progress bar + low-frequency active section tracking (0 scroll re-renders)
+    // Direct-DOM scroll progress bar + cached section offset tracking (zero layout reads during scroll)
     useEffect(() => {
       let rafId = 0;
+      let cacheTimer = 0;
+      let cachedDocHeight = 1;
+      let cachedViewportHeight = window.innerHeight;
+      let cachedPositions: { id: string; docTop: number }[] = [];
+
+      const refreshSectionCache = () => {
+        const currentY = window.scrollY;
+        cachedDocHeight = document.documentElement.scrollHeight;
+        cachedViewportHeight = window.innerHeight;
+        const next: { id: string; docTop: number }[] = [];
+        for (const item of NAV_ITEMS) {
+          const el = document.getElementById(item.id);
+          if (el) {
+            next.push({
+              id: item.id,
+              docTop: el.getBoundingClientRect().top + currentY,
+            });
+          }
+        }
+        cachedPositions = next;
+      };
 
       const syncScrollUi = () => {
         rafId = 0;
         const currentY = window.scrollY;
-        const doc = document.documentElement;
         const progress = computeScrollProgressRatio(
           currentY,
-          doc.scrollHeight,
-          window.innerHeight
+          cachedDocHeight,
+          cachedViewportHeight
         );
 
         const segments = computeSegmentedProgress(progress);
@@ -63,17 +83,7 @@ export const Navbar: React.FC<NavbarProps> = memo(
         }
 
         const triggerY = currentY + 200;
-        const positions: { id: string; docTop: number }[] = [];
-        for (const item of NAV_ITEMS) {
-          const el = document.getElementById(item.id);
-          if (el) {
-            positions.push({
-              id: item.id,
-              docTop: el.getBoundingClientRect().top + currentY,
-            });
-          }
-        }
-        const nextId = findActiveSectionId(positions, triggerY);
+        const nextId = findActiveSectionId(cachedPositions, triggerY);
         setActiveSection((prev) => (prev === nextId ? prev : nextId));
       };
 
@@ -83,13 +93,34 @@ export const Navbar: React.FC<NavbarProps> = memo(
         }
       };
 
+      const scheduleCacheRefresh = () => {
+        if (cacheTimer) window.clearTimeout(cacheTimer);
+        cacheTimer = window.setTimeout(() => {
+          cacheTimer = 0;
+          refreshSectionCache();
+          scheduleSync();
+        }, 180);
+      };
+
+      refreshSectionCache();
       syncScrollUi();
+
+      const resizeObserver =
+        typeof ResizeObserver !== 'undefined' && document.body
+          ? new ResizeObserver(scheduleCacheRefresh)
+          : null;
+      if (resizeObserver && document.body) {
+        resizeObserver.observe(document.body);
+      }
+
       window.addEventListener('scroll', scheduleSync, { passive: true });
-      window.addEventListener('resize', scheduleSync, { passive: true });
+      window.addEventListener('resize', scheduleCacheRefresh, { passive: true });
 
       return () => {
         window.removeEventListener('scroll', scheduleSync);
-        window.removeEventListener('resize', scheduleSync);
+        window.removeEventListener('resize', scheduleCacheRefresh);
+        resizeObserver?.disconnect();
+        if (cacheTimer) window.clearTimeout(cacheTimer);
         if (rafId) window.cancelAnimationFrame(rafId);
       };
     }, []);
@@ -115,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = memo(
     };
 
     return (
-      <header className="sticky top-0 z-50 w-full bg-white/88 backdrop-blur-md transition-colors duration-200 dark:bg-black/90">
+      <header className="sticky top-0 z-50 w-full bg-white/95 shadow-[0_1px_0_rgba(32,33,36,0.06)] transition-colors duration-200 dark:bg-black/95 dark:shadow-[0_1px_0_rgba(255,255,255,0.08)]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Brand lockup */}
           <a

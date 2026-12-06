@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { computeOptimalPixelRatio } from './perfUtils';
 
 let cachedSoftwareGl: boolean | null = null;
 
@@ -47,27 +48,50 @@ export function isWebGLAvailable(): boolean {
 
 /**
  * Creates a studio-grade PBR renderer calibrated for both hardware GPUs
- * and software WebGL (SwiftShader) without changing scene content.
+ * and software WebGL without wasting GPU fill-rate on unused shadow passes
+ * or transparent alpha compositing over animated backgrounds.
  */
 export function createCalibratedRenderer(
   isSoftwareGl: boolean
 ): THREE.WebGLRenderer {
+  const isCoarsePointer =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches;
+  const hardwareConcurrency =
+    typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : undefined;
+
   const renderer = new THREE.WebGLRenderer({
     antialias: !isSoftwareGl,
-    alpha: true,
+    alpha: false,
+    stencil: false,
     powerPreference: 'high-performance',
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   renderer.setPixelRatio(
-    isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+    computeOptimalPixelRatio({
+      devicePixelRatio: typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
+      isSoftwareGl,
+      isCoarsePointer,
+      hardwareConcurrency,
+    })
   );
-  renderer.shadowMap.enabled = !isSoftwareGl;
-  if (!isSoftwareGl) {
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  }
+  // Both 3D scenes ground objects with crisp radial contact-shadow planes,
+  // so disabling dynamic shadowMap saves a full 1024x1024 GPU render pass every frame.
+  renderer.shadowMap.enabled = false;
   return renderer;
+}
+
+/**
+ * Matches the opaque WebGL clear color to the enclosing studio card surface (#F8F9FA / #080808).
+ */
+export function syncStageClearColor(
+  renderer: THREE.WebGLRenderer,
+  isDark: boolean
+): void {
+  renderer.setClearColor(isDark ? 0x080808 : 0xf8f9fa, 1);
 }
 
 /**

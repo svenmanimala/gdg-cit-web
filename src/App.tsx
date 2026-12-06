@@ -19,6 +19,10 @@ import { SectionReveal } from './components/SectionReveal';
 import { TeamsSection } from './components/TeamsSection';
 import { TrailingCursor } from './components/TrailingCursor';
 import {
+  shouldLenisSleep,
+  shouldUseSmoothWheel,
+} from './utils/perfUtils';
+import {
   getNextTheme,
   resolveInitialTheme,
   THEME_STORAGE_KEY,
@@ -70,6 +74,7 @@ export default function App() {
     undefined
   );
   const lenisRef = useRef<Lenis | null>(null);
+  const wakeLenisRef = useRef<(() => void) | null>(null);
 
   // Sync `.dark` class on <html> and persist to localStorage
   useEffect(() => {
@@ -86,15 +91,26 @@ export default function App() {
     }
   }, [theme]);
 
-  // Smooth scrolling via Lenis (auto-pauses on hidden tabs & when modal is open)
+  // Desktop-only smooth scrolling via Lenis with auto-sleep when idle (mobile uses native compositor scroll)
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (typeof window === 'undefined') return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    if (
+      !shouldUseSmoothWheel({
+        prefersReducedMotion: prefersReduced,
+        isCoarsePointer,
+        viewportWidth: window.innerWidth,
+      })
+    ) {
+      return;
+    }
+
+    const root = document.documentElement;
+    root.classList.add('lenis-active');
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 0.95,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -102,6 +118,7 @@ export default function App() {
 
     let rafId = 0;
     let modalOpen = false;
+    let settledFrames = 0;
 
     const stopRaf = () => {
       if (rafId) {
@@ -111,49 +128,89 @@ export default function App() {
     };
 
     const raf = (time: number) => {
-      if (document.hidden) {
-        rafId = 0;
-        return;
-      }
+      rafId = 0;
+      if (document.hidden || modalOpen) return;
       lenis.raf(time);
+
+      const canSleep = shouldLenisSleep({
+        velocity: lenis.velocity,
+        targetScroll: lenis.targetScroll,
+        animatedScroll: lenis.animatedScroll,
+        isScrolling: lenis.isScrolling,
+      });
+
+      if (canSleep) {
+        settledFrames += 1;
+        if (settledFrames >= 3) {
+          return;
+        }
+      } else {
+        settledFrames = 0;
+      }
+
       rafId = window.requestAnimationFrame(raf);
     };
 
-    const startRaf = () => {
-      if (!rafId && !document.hidden) {
+    const wakeRaf = () => {
+      settledFrames = 0;
+      if (!rafId && !document.hidden && !modalOpen) {
         rafId = window.requestAnimationFrame(raf);
       }
     };
+    wakeLenisRef.current = wakeRaf;
 
     const onModalState = (e: Event) => {
       const detail = (e as CustomEvent<{ open?: boolean }>).detail;
       modalOpen = Boolean(detail?.open);
       if (modalOpen) {
+        stopRaf();
         lenis.stop();
       } else {
         lenis.start();
+        wakeRaf();
       }
     };
 
     const onVisibilityChange = () => {
       if (document.hidden) {
         stopRaf();
-      } else {
-        if (!modalOpen) lenis.start();
-        startRaf();
+      } else if (!modalOpen) {
+        lenis.start();
+        wakeRaf();
       }
     };
 
+    const onKeyScroll = (e: KeyboardEvent) => {
+      if (
+        e.key === 'ArrowDown' ||
+        e.key === 'ArrowUp' ||
+        e.key === 'PageDown' ||
+        e.key === 'PageUp' ||
+        e.key === 'Home' ||
+        e.key === 'End' ||
+        e.key === ' '
+      ) {
+        wakeRaf();
+      }
+    };
+
+    window.addEventListener('wheel', wakeRaf, { passive: true });
+    window.addEventListener('scroll', wakeRaf, { passive: true });
+    window.addEventListener('keydown', onKeyScroll, { passive: true });
     window.addEventListener('gdg-modal-state', onModalState);
     document.addEventListener('visibilitychange', onVisibilityChange);
-    startRaf();
 
     return () => {
+      root.classList.remove('lenis-active');
+      window.removeEventListener('wheel', wakeRaf);
+      window.removeEventListener('scroll', wakeRaf);
+      window.removeEventListener('keydown', onKeyScroll);
       window.removeEventListener('gdg-modal-state', onModalState);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       stopRaf();
       lenis.destroy();
       lenisRef.current = null;
+      wakeLenisRef.current = null;
     };
   }, []);
 
@@ -165,6 +222,7 @@ export default function App() {
     const id = href.replace(/^#/, '');
     if (id === 'top') {
       if (lenisRef.current) {
+        wakeLenisRef.current?.();
         lenisRef.current.scrollTo(0);
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -174,6 +232,7 @@ export default function App() {
     const target = document.getElementById(id);
     if (!target) return;
     if (lenisRef.current) {
+      wakeLenisRef.current?.();
       lenisRef.current.scrollTo(target, { offset: -72 });
     } else {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -196,7 +255,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-white text-[#202124] transition-colors duration-150 dark:bg-black dark:text-[#F1F3F4]">
+      <div className="relative min-h-screen overflow-x-clip bg-white text-[#202124] transition-colors duration-150 dark:bg-black dark:text-[#F1F3F4]">
         <AmbientBackground />
         <ScrollTrailOverlay
           theme={theme}

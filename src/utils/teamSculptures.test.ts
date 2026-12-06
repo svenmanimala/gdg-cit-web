@@ -6,10 +6,10 @@ import { buildTeamFocalSculpture, type SculptureMaterialSet } from './teamSculpt
 
 function createDummyMaterials(): SculptureMaterialSet {
   return {
-    accentMat: new THREE.MeshPhysicalMaterial({ color: 0x4285f4 }),
+    accentMat: new THREE.MeshStandardMaterial({ color: 0x4285f4 }),
     metalMat: new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }),
     matteBaseMat: new THREE.MeshStandardMaterial({ color: 0xffffff }),
-    darkGlassMat: new THREE.MeshPhysicalMaterial({ color: 0x111827 }),
+    darkGlassMat: new THREE.MeshStandardMaterial({ color: 0x111827 }),
     glowWhiteMat: new THREE.MeshStandardMaterial({ color: 0xf8fafc }),
     uiTileMat: new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }),
     uiTileMutedMat: new THREE.MeshStandardMaterial({ color: 0x94a3b8 }),

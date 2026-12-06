@@ -4,6 +4,8 @@ import {
   buildSmoothVerticalBezierPath,
   computeLayoutAwareWaypoints,
   detectVerticalGutters,
+  getPointAtTrailLength,
+  sampleVerticalBezierTrail,
   type SectionLayoutSnapshot,
 } from './scrollTrailMath';
 
@@ -65,4 +67,27 @@ test('buildSmoothVerticalBezierPath outputs continuous cubic Bezier C segments w
   const cMatches = d.match(/ C /g);
   assert.equal(cMatches?.length, 2);
   assert.ok(d.includes('C 1392.0 '));
+});
+
+test('sampleVerticalBezierTrail and getPointAtTrailLength interpolate accurately along the trail', () => {
+  const lut = sampleVerticalBezierTrail([
+    { x: 1390, y: 100, kind: 'start' },
+    { x: 1370, y: 600, kind: 'margin' },
+    { x: 1390, y: 1100, kind: 'end' },
+  ]);
+
+  assert.ok(lut.points.length > 20);
+  assert.ok(lut.totalLength >= 1000);
+
+  const start = getPointAtTrailLength(lut, 0);
+  assert.equal(start.x, 1390);
+  assert.equal(start.y, 100);
+
+  const mid = getPointAtTrailLength(lut, lut.totalLength / 2);
+  assert.ok(Math.abs(mid.y - 600) < 12, `expected midpoint y near 600, got ${mid.y}`);
+  assert.ok(mid.x >= 1368 && mid.x <= 1392);
+
+  const end = getPointAtTrailLength(lut, lut.totalLength + 50);
+  assert.equal(end.x, 1390);
+  assert.equal(end.y, 1100);
 });

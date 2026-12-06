@@ -101,7 +101,7 @@ export const BackToTopButton: React.FC<BackToTopButtonProps> = memo(
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.82, y: 18 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="group fixed right-5 bottom-6 z-40 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-white/95 text-[#202124] shadow-[0_10px_30px_rgba(32,33,36,0.16)] backdrop-blur-md transition-transform duration-200 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(66,133,244,0.28)] active:scale-95 dark:bg-[#0A0A0A]/95 dark:text-[#F1F3F4] dark:shadow-[0_10px_34px_rgba(0,0,0,0.8)] sm:right-7 sm:bottom-7"
+            className="group fixed right-5 bottom-6 z-40 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-white/95 text-[#202124] shadow-[0_10px_30px_rgba(32,33,36,0.16)] transition-transform duration-200 hover:-translate-y-1 hover:shadow-[0_14px_34px_rgba(66,133,244,0.28)] active:scale-95 dark:bg-[#0A0A0A]/95 dark:text-[#F1F3F4] dark:shadow-[0_10px_34px_rgba(0,0,0,0.8)] sm:right-7 sm:bottom-7"
           >
             {/* Circular SVG Scroll Progress Ring */}
             <svg

@@ -10,6 +10,7 @@ import {
   detectSoftwareWebGL,
   isWebGLAvailable,
   scheduleAfterSoftwareDraw,
+  syncStageClearColor,
 } from '../utils/webglHelpers';
 import { GdgMark } from './GdgMark';
 
@@ -34,8 +35,8 @@ function createBeveledArmGeometry(length: number, width: number, depth: number):
     bevelEnabled: true,
     bevelThickness: 0.08,
     bevelSize: 0.06,
-    bevelSegments: 4,
-    curveSegments: 16,
+    bevelSegments: 2,
+    curveSegments: 10,
   });
   geom.center();
   return geom;
@@ -49,11 +50,16 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
   const canvasMountRef = useRef<HTMLDivElement | null>(null);
   const themeRef = useRef<ThemeMode>(theme);
   const trackIndexRef = useRef<number>(activeTrackIndex);
+  const syncThemeRef = useRef<(() => void) | null>(null);
   const [webglReady, setWebglReady] = useState<boolean>(true);
   const [contextLost, setContextLost] = useState<boolean>(false);
 
   themeRef.current = theme;
   trackIndexRef.current = activeTrackIndex;
+
+  useEffect(() => {
+    syncThemeRef.current?.();
+  }, [theme]);
 
   useEffect(() => {
     if (!isWebGLAvailable()) {
@@ -98,12 +104,6 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
 
     const keyLight = new THREE.DirectionalLight(0xfff8ee, 1.15);
     keyLight.position.set(5, 7, 6);
-    if (!isSoftwareGl) {
-      keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024);
-      keyLight.shadow.bias = -0.0005;
-      keyLight.shadow.normalBias = 0.02;
-    }
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.55);
@@ -120,43 +120,35 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
 
     const armGeom = createBeveledArmGeometry(1.75, 0.44, 0.34);
 
-    const redMat = new THREE.MeshPhysicalMaterial({
+    const redMat = new THREE.MeshStandardMaterial({
       color: 0xd9261c,
-      roughness: 0.34,
-      metalness: 0.08,
-      clearcoat: 0.32,
-      clearcoatRoughness: 0.24,
-      envMapIntensity: 0.42,
-      bumpMap: grainTexture,
-      bumpScale: 0.006,
-    });
-    const blueMat = new THREE.MeshPhysicalMaterial({
-      color: 0x1967d2,
-      roughness: 0.32,
-      metalness: 0.1,
-      clearcoat: 0.35,
-      clearcoatRoughness: 0.22,
-      envMapIntensity: 0.46,
-      bumpMap: grainTexture,
-      bumpScale: 0.006,
-    });
-    const greenMat = new THREE.MeshPhysicalMaterial({
-      color: 0x168a39,
-      roughness: 0.34,
-      metalness: 0.08,
-      clearcoat: 0.32,
-      clearcoatRoughness: 0.24,
-      envMapIntensity: 0.42,
-      bumpMap: grainTexture,
-      bumpScale: 0.006,
-    });
-    const yellowMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe69c00,
-      roughness: 0.3,
+      roughness: 0.28,
       metalness: 0.12,
-      clearcoat: 0.35,
-      clearcoatRoughness: 0.22,
-      envMapIntensity: 0.46,
+      envMapIntensity: 0.56,
+      bumpMap: grainTexture,
+      bumpScale: 0.006,
+    });
+    const blueMat = new THREE.MeshStandardMaterial({
+      color: 0x1967d2,
+      roughness: 0.26,
+      metalness: 0.14,
+      envMapIntensity: 0.6,
+      bumpMap: grainTexture,
+      bumpScale: 0.006,
+    });
+    const greenMat = new THREE.MeshStandardMaterial({
+      color: 0x168a39,
+      roughness: 0.28,
+      metalness: 0.12,
+      envMapIntensity: 0.56,
+      bumpMap: grainTexture,
+      bumpScale: 0.006,
+    });
+    const yellowMat = new THREE.MeshStandardMaterial({
+      color: 0xe69c00,
+      roughness: 0.25,
+      metalness: 0.16,
+      envMapIntensity: 0.6,
       bumpMap: grainTexture,
       bumpScale: 0.006,
     });
@@ -228,13 +220,13 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
     heroGroup.add(coreGroup);
 
     // Outer Architectural Orbital Gimbal Rings
-    const outerRingGeom = new THREE.TorusGeometry(2.38, 0.022, 12, 96);
+    const outerRingGeom = new THREE.TorusGeometry(2.38, 0.022, 10, 64);
     const outerRing = new THREE.Mesh(outerRingGeom, brushedMetalMat);
     outerRing.rotation.x = Math.PI * 0.42;
     outerRing.rotation.y = 0.25;
     heroGroup.add(outerRing);
 
-    const innerOrbitGeom = new THREE.TorusGeometry(1.88, 0.016, 12, 72);
+    const innerOrbitGeom = new THREE.TorusGeometry(1.88, 0.016, 10, 48);
     const innerOrbit = new THREE.Mesh(innerOrbitGeom, coreCeramicMat);
     innerOrbit.rotation.x = -Math.PI * 0.34;
     innerOrbit.rotation.z = 0.4;
@@ -322,7 +314,13 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
 
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
-        isInView = Boolean(entries[0]?.isIntersecting);
+        const nextInView = Boolean(entries[0]?.isIntersecting);
+        const becameVisible = nextInView && !isInView;
+        isInView = nextInView;
+        if (becameVisible && !disposed && !document.hidden) {
+          lastTime = performance.now();
+          renderFrame(lastTime);
+        }
         if (
           shouldRunAnimationLoop(isInView, document.hidden, prefersReduced) &&
           !disposed &&
@@ -362,6 +360,13 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
     let lastTime = performance.now();
     let elapsed = 0;
     let currentRotY = 0;
+    let lastIsDark: boolean | null = null;
+    let scrollPauseUntil = 0;
+
+    const handleScrollYield = () => {
+      scrollPauseUntil = performance.now() + 130;
+    };
+    window.addEventListener('scroll', handleScrollYield, { passive: true });
 
     const renderFrame = (now: number) => {
       if (disposed) return;
@@ -369,12 +374,16 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
       lastTime = now;
       elapsed += dt;
 
-      // Sync subtle material tone with Light vs Dark theme
+      // Sync material & opaque clear tone only when theme changes
       const isDark = themeRef.current === 'dark';
-      coreCeramicMat.color.setHex(isDark ? 0x1e293b : 0xcbd5e1);
-      brushedMetalMat.color.setHex(isDark ? 0xcbd5e1 : 0x64748b);
-      (shadowPlane.material as THREE.MeshBasicMaterial).opacity = isDark ? 0.58 : 0.34;
-      hemiLight.intensity = isDark ? 0.48 : 0.56;
+      if (isDark !== lastIsDark) {
+        lastIsDark = isDark;
+        syncStageClearColor(renderer, isDark);
+        coreCeramicMat.color.setHex(isDark ? 0x1e293b : 0xcbd5e1);
+        brushedMetalMat.color.setHex(isDark ? 0xcbd5e1 : 0x64748b);
+        (shadowPlane.material as THREE.MeshBasicMaterial).opacity = isDark ? 0.58 : 0.34;
+        hemiLight.intensity = isDark ? 0.48 : 0.56;
+      }
 
       spinImpulse = THREE.MathUtils.damp(spinImpulse, 0, 4.5, dt);
       const trackTilt = (trackIndexRef.current - 1.5) * 0.18;
@@ -409,7 +418,14 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
       rafId = 0;
       timerId = 0;
       if (disposed || !shouldRunAnimationLoop(isInView, document.hidden, prefersReduced)) return;
-      renderFrame(performance.now());
+      const now = performance.now();
+      // Yield GPU during active page scrolling so scroll stays locked at 60fps
+      if (!isSoftwareGl && now < scrollPauseUntil) {
+        lastTime = now;
+        scheduleNext();
+        return;
+      }
+      renderFrame(now);
       scheduleNext();
     };
 
@@ -424,6 +440,12 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
       }
     };
 
+    syncThemeRef.current = () => {
+      if (!disposed) {
+        renderFrame(performance.now());
+      }
+    };
+
     // Initial immediate frame so first paint is crisp
     renderFrame(performance.now());
     if (shouldRunAnimationLoop(isInView, document.hidden, prefersReduced)) {
@@ -432,10 +454,12 @@ export const HeroSculptureCanvas: React.FC<HeroSculptureCanvasProps> = ({
 
     return () => {
       disposed = true;
+      syncThemeRef.current = null;
       if (rafId) window.cancelAnimationFrame(rafId);
       if (timerId) window.clearTimeout(timerId);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
+      window.removeEventListener('scroll', handleScrollYield);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       renderer.domElement.removeEventListener('pointermove', handlePointerMove);
       renderer.domElement.removeEventListener('pointerleave', handlePointerLeave);

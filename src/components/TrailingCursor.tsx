@@ -139,9 +139,17 @@ export const TrailingCursor: React.FC<TrailingCursorProps> = memo(({ theme }) =>
         ringPos.x = target.x;
         ringPos.y = target.y;
       }
-      const el = event.target as HTMLElement | null;
-      hoveringInteractive = Boolean(el && el.closest(INTERACTIVE_SELECTOR));
       wakeLoop();
+    };
+
+    const handleOver = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      const el = event.target as HTMLElement | null;
+      const nextInteractive = Boolean(el && el.closest(INTERACTIVE_SELECTOR));
+      if (nextInteractive !== hoveringInteractive) {
+        hoveringInteractive = nextInteractive;
+        if (visible) wakeLoop();
+      }
     };
 
     const handleLeave = () => {
@@ -160,12 +168,14 @@ export const TrailingCursor: React.FC<TrailingCursorProps> = memo(({ theme }) =>
     };
 
     window.addEventListener('pointermove', handleMove, { passive: true });
+    document.addEventListener('pointerover', handleOver, { passive: true });
     document.addEventListener('pointerleave', handleLeave);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
       stopLoop();
       window.removeEventListener('pointermove', handleMove);
+      document.removeEventListener('pointerover', handleOver);
       document.removeEventListener('pointerleave', handleLeave);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };

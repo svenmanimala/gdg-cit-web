@@ -43,6 +43,10 @@ html {
   scroll-behavior: smooth;
 }
 
+html.lenis-active {
+  scroll-behavior: auto !important;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--surface-canvas);

@@ -199,3 +199,117 @@ export function buildSmoothVerticalBezierPath(waypoints: TrailWaypoint[]): strin
 
   return parts.join(' ');
 }
+
+export interface SampledTrailPoint {
+  x: number;
+  y: number;
+  cumLen: number;
+}
+
+export interface SampledTrailLut {
+  points: SampledTrailPoint[];
+  totalLength: number;
+}
+
+/**
+ * Pre-samples the vertical-tangent cubic Bézier curve into a cumulative arc-length
+ * lookup table so scroll rendering never calls synchronous DOM getPointAtLength().
+ */
+export function sampleVerticalBezierTrail(
+  waypoints: TrailWaypoint[],
+  stepsPerSegment: number = 18
+): SampledTrailLut {
+  if (waypoints.length === 0) {
+    return { points: [], totalLength: 0 };
+  }
+  if (waypoints.length === 1) {
+    return {
+      points: [{ x: waypoints[0].x, y: waypoints[0].y, cumLen: 0 }],
+      totalLength: 0,
+    };
+  }
+
+  const steps = Math.max(4, Math.floor(stepsPerSegment));
+  const points: SampledTrailPoint[] = [
+    { x: waypoints[0].x, y: waypoints[0].y, cumLen: 0 },
+  ];
+  let cumLen = 0;
+
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const p0 = waypoints[i];
+    const p1 = waypoints[i + 1];
+    const dy = p1.y - p0.y;
+    const handleOffset = Math.max(24, dy * 0.48);
+
+    const cp1x = p0.x;
+    const cp1y = p0.y + handleOffset;
+    const cp2x = p1.x;
+    const cp2y = p1.y - handleOffset;
+
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps;
+      const inv = 1 - t;
+      const inv2 = inv * inv;
+      const t2 = t * t;
+
+      const x =
+        inv2 * inv * p0.x +
+        3 * inv2 * t * cp1x +
+        3 * inv * t2 * cp2x +
+        t2 * t * p1.x;
+      const y =
+        inv2 * inv * p0.y +
+        3 * inv2 * t * cp1y +
+        3 * inv * t2 * cp2y +
+        t2 * t * p1.y;
+
+      const prev = points[points.length - 1];
+      cumLen += Math.hypot(x - prev.x, y - prev.y);
+      points.push({ x, y, cumLen });
+    }
+  }
+
+  return { points, totalLength: cumLen };
+}
+
+/**
+ * Binary-searches the pre-sampled trail lookup table for an exact interpolated point
+ * at `targetLen` in O(log N) time with zero allocations.
+ */
+export function getPointAtTrailLength(
+  lut: SampledTrailLut,
+  targetLen: number
+): { x: number; y: number; index: number } {
+  const { points, totalLength } = lut;
+  if (points.length === 0) {
+    return { x: 0, y: 0, index: 0 };
+  }
+  if (points.length === 1 || targetLen <= 0) {
+    return { x: points[0].x, y: points[0].y, index: 0 };
+  }
+  if (targetLen >= totalLength) {
+    const last = points[points.length - 1];
+    return { x: last.x, y: last.y, index: points.length - 1 };
+  }
+
+  let lo = 0;
+  let hi = points.length - 1;
+  while (lo + 1 < hi) {
+    const mid = (lo + hi) >> 1;
+    if (points[mid].cumLen <= targetLen) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+
+  const a = points[lo];
+  const b = points[hi];
+  const span = b.cumLen - a.cumLen;
+  const ratio = span > 1e-6 ? (targetLen - a.cumLen) / span : 0;
+  return {
+    x: a.x + (b.x - a.x) * ratio,
+    y: a.y + (b.y - a.y) * ratio,
+    index: lo,
+  };
+}

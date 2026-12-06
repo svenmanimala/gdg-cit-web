@@ -213,7 +213,7 @@ export const TeamsSection: React.FC<TeamsSectionProps> = ({
                 aria-selected={selected}
                 data-testid={`team-tab-${team.id}`}
                 onClick={() => handleToggleTeam(idx)}
-                className={`group relative flex min-h-[68px] flex-col items-start justify-center overflow-hidden rounded-2xl border px-3.5 py-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-sm ${
+                className={`group relative flex min-h-[68px] flex-col items-start justify-center overflow-hidden rounded-2xl border px-3.5 py-3 text-left transition-[transform,border-color,background-color,box-shadow] duration-150 hover:-translate-y-0.5 hover:bg-white hover:shadow-sm ${
                   selected
                     ? 'border-[#4285F4]/70 bg-white shadow-xs dark:border-[#4285F4]/80 dark:bg-white'
                     : 'border-[#E8EAED] bg-[#F8F9FA] hover:border-[#DADCE0] dark:border-white/[0.12] dark:bg-[#080808] dark:hover:border-white/40 dark:hover:bg-white'
@@ -256,11 +256,10 @@ export const TeamsSection: React.FC<TeamsSectionProps> = ({
             key="team-expanded-below"
             id="team-members"
             data-testid="selected-team-roster"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="-mx-6 overflow-hidden px-6 sm:-mx-8 sm:px-8"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="mt-10 scroll-mt-24 space-y-10 border-t border-[#E8EAED] pt-10 pb-10 dark:border-white/[0.1]">
               {/* Team Overview Banner */}

@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import type { TeamItem } from '../data/siteData';
 
 export interface SculptureMaterialSet {
-  accentMat: THREE.MeshPhysicalMaterial;
+  accentMat: THREE.MeshStandardMaterial;
   metalMat: THREE.MeshStandardMaterial;
   matteBaseMat: THREE.MeshStandardMaterial;
-  darkGlassMat: THREE.MeshPhysicalMaterial;
+  darkGlassMat: THREE.MeshStandardMaterial;
   glowWhiteMat: THREE.MeshStandardMaterial;
   uiTileMat: THREE.MeshStandardMaterial;
   uiTileMutedMat: THREE.MeshStandardMaterial;
@@ -40,15 +40,15 @@ function createCenteredExtrude(
   depth: number,
   bevelThickness = 0.025,
   bevelSize = 0.02,
-  bevelSegments = 3
+  bevelSegments = 2
 ): THREE.ExtrudeGeometry {
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: bevelThickness > 0 && bevelSize > 0,
     bevelThickness,
     bevelSize,
-    bevelSegments,
-    curveSegments: 16,
+    bevelSegments: Math.min(2, bevelSegments),
+    curveSegments: 10,
   });
   geo.center();
   return geo;
@@ -321,7 +321,7 @@ function buildLockBlockchainSculpture(mats: SculptureMaterialSet): THREE.Group {
     new THREE.Vector3(0.165, 0.08, 0),
   ]);
   const shackle = new THREE.Mesh(
-    new THREE.TubeGeometry(shackleCurve, 32, 0.06, 14, false),
+    new THREE.TubeGeometry(shackleCurve, 22, 0.06, 10, false),
     mats.metalMat
   );
   lockGroup.add(shackle);

@@ -186,7 +186,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
         {/* Interactive Theme-Adaptive CLI Terminal Window (Light & Dark Mode) */}
         <div
           data-testid="events-terminal"
-          className="relative overflow-hidden rounded-[22px] border border-[#DADCE0] bg-[#FFFFFF] text-[#202124] shadow-[0_20px_54px_rgba(32,33,36,0.09)] transition-colors duration-200 dark:border-white/[0.14] dark:bg-[#06080C] dark:text-[#E8EAED] dark:shadow-[0_28px_80px_rgba(0,0,0,0.85)]"
+          className="relative overflow-hidden rounded-[22px] border border-[#DADCE0] bg-[#FFFFFF] text-[#202124] shadow-[0_20px_54px_rgba(32,33,36,0.09)] [contain:layout_paint] transition-colors duration-200 dark:border-white/[0.14] dark:bg-[#06080C] dark:text-[#E8EAED] dark:shadow-[0_28px_80px_rgba(0,0,0,0.85)]"
         >
           {/* Subtle top 4-color Google hairline glow */}
           <div
@@ -199,12 +199,12 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
             <span className="bg-[#34A853]" />
           </div>
 
-          {/* Single Terminal Spotlight Blur Overlay (blurs entire rest of terminal while hovered row elevates to z-20) */}
+          {/* Single Terminal Spotlight Blur Overlay (GPU-promoted; blurs rest of terminal while hovered row elevates to z-20) */}
           <div
             data-testid="terminal-blur-overlay"
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 z-10 bg-[#FAFBFC]/60 backdrop-blur-[3px] transition-[opacity,visibility] duration-200 dark:bg-[#06080C]/65 ${
-              hasHoveredEvent ? 'visible opacity-100' : 'invisible opacity-0'
+            className={`pointer-events-none absolute inset-0 z-10 bg-[#FAFBFC]/60 backdrop-blur-[3px] will-change-[opacity] transition-opacity duration-150 dark:bg-[#06080C]/65 ${
+              hasHoveredEvent ? 'opacity-100' : 'opacity-0'
             }`}
           />
 
@@ -365,7 +365,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                           setHoveredEventId(null);
                           setSelectedItem(item);
                         }}
-                        className={`group relative block w-full rounded-xl border px-3 py-4 text-left transition-all duration-200 ease-out focus-visible:outline-none sm:px-4 ${
+                        className={`group relative block w-full rounded-xl border px-3 py-4 text-left transition-[transform,border-color,background-color,box-shadow] duration-150 ease-out will-change-transform focus-visible:outline-none sm:px-4 ${
                           isHovered
                             ? 'scale-[1.018] border-[#1A73E8]/40 bg-white shadow-[0_18px_42px_rgba(32,33,36,0.16)] sm:scale-[1.028] dark:border-[#4285F4]/50 dark:bg-[#0F1522] dark:shadow-[0_22px_54px_rgba(0,0,0,0.9)]'
                             : 'border-transparent bg-transparent'
