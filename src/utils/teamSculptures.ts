@@ -317,6 +317,73 @@ export function buildTeamFocalSculpture(
   );
   footerBar.position.set(0, -0.26, 0.082);
 
-  root.add(chassis, screen, heroTile, leftCard, rightCard, footerBar);
+  // Rear triple-camera module on the -Z back face of the phone
+  const rearCameraModule = new THREE.Group();
+  rearCameraModule.name = 'rear-camera-module';
+
+  const cameraIsland = new THREE.Mesh(
+    new THREE.BoxGeometry(0.36, 0.38, 0.032),
+    mats.darkGlassMat
+  );
+  cameraIsland.name = 'rear-camera-island';
+  cameraIsland.position.set(0.13, 0.38, -0.074);
+  rearCameraModule.add(cameraIsland);
+
+  const lensRingGeom = new THREE.CylinderGeometry(0.068, 0.072, 0.026, 20);
+  const lensGlassGeom = new THREE.CylinderGeometry(0.048, 0.048, 0.028, 20);
+  const lensPupilGeom = new THREE.CylinderGeometry(0.019, 0.019, 0.012, 16);
+
+  const lensPositions: readonly [number, number][] = [
+    [0.21, 0.475],
+    [0.21, 0.285],
+    [0.045, 0.38],
+  ];
+
+  lensPositions.forEach(([lx, ly], idx) => {
+    const ring = new THREE.Mesh(lensRingGeom, mats.uiTileMat);
+    ring.name = `rear-camera-ring-${idx + 1}`;
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(lx, ly, -0.098);
+
+    const glass = new THREE.Mesh(lensGlassGeom, mats.darkGlassMat);
+    glass.name = `rear-camera-lens-${idx + 1}`;
+    glass.rotation.x = Math.PI / 2;
+    glass.position.set(lx, ly, -0.1);
+
+    const pupil = new THREE.Mesh(lensPupilGeom, mats.accentMat);
+    pupil.name = `rear-camera-pupil-${idx + 1}`;
+    pupil.rotation.x = Math.PI / 2;
+    pupil.position.set(lx, ly, -0.11);
+
+    rearCameraModule.add(ring, glass, pupil);
+  });
+
+  const flashLed = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.028, 0.028, 0.014, 16),
+    mats.glowWhiteMat
+  );
+  flashLed.name = 'rear-camera-flash';
+  flashLed.rotation.x = Math.PI / 2;
+  flashLed.position.set(0.045, 0.505, -0.092);
+
+  const lidarDot = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.022, 0.022, 0.012, 14),
+    mats.uiTileMutedMat
+  );
+  lidarDot.name = 'rear-camera-sensor';
+  lidarDot.rotation.x = Math.PI / 2;
+  lidarDot.position.set(0.045, 0.255, -0.091);
+
+  rearCameraModule.add(flashLed, lidarDot);
+
+  root.add(
+    chassis,
+    screen,
+    heroTile,
+    leftCard,
+    rightCard,
+    footerBar,
+    rearCameraModule
+  );
   return root;
 }
