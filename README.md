@@ -77,24 +77,6 @@ npm run dev
 
 Most site text, team details, leadership/advisor profiles, social URLs, events, partner links, and FAQs live in `src/data/siteData.ts`. Update entries there and rebuild to reflect changes across the site.
 
-## Deploying to Vercel
-
-This project builds to static files and requires no backend server or environment variables.
-
-1. Push the repository to GitHub (or GitLab / Bitbucket).
-2. Import the repository at [vercel.com/new](https://vercel.com/new).
-3. Use the default Vite settings:
-   - **Framework Preset**: `Vite`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-4. Click **Deploy**.
-
-Alternatively, deploy directly from your terminal:
-
-```bash
-npx vercel --prod
-```
-
 ## License
 
 Built for Google Developer Groups on Campus — Cambridge Institute of Technology, Bengaluru.
