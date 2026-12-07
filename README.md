@@ -1,6 +1,6 @@
 # GDG on Campus — Cambridge Institute of Technology
 
-Official interactive community website for **Google Developer Groups (GDG) on Campus** at **Cambridge Institute of Technology, Bengaluru** ([gdgcit.in](https://gdgcit.in)).
+Official interactive community website for **Google Developer Groups (GDG) on Campus** at **Cambridge Institute of Technology, Bengaluru**
 
 ## Overview
 
