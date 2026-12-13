@@ -25,8 +25,13 @@ test('isPlaceholderPerson detects null photos and placeholder names', () => {
   assert.equal(isPlaceholderPerson({ name: 'To be confirmed', photoUrl: '/img.jpg' }), true);
   assert.equal(isPlaceholderPerson({ name: 'Priya Nair', photoUrl: null }), true);
   assert.equal(isPlaceholderPerson(CORE_TEAM[0]), false);
-  assert.equal(isPlaceholderPerson(ADVISORS[0]), true);
+  assert.equal(isPlaceholderPerson(ADVISORS[0]), false);
   assert.equal(isPlaceholderPerson(ADVISORS[1]), false);
+  assert.equal(ADVISORS[0].name, 'Dr. Varalatchoumy M');
+  assert.equal(
+    ADVISORS[0].socials?.linkedin,
+    'https://www.linkedin.com/in/dr-varalatchoumy-m-8240241a/'
+  );
 });
 
 test('hasActiveSocials returns true only when at least one social URL exists', () => {

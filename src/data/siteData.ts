@@ -911,11 +911,13 @@ export const ADVISORS: PersonProfile[] = [
     id: 'faculty-advisor',
     index: '01',
     role: 'Faculty Advisor',
-    name: 'To be confirmed',
-    bio: 'Details will be added once confirmed.',
-    photoUrl: null,
+    name: 'Dr. Varalatchoumy M',
+    bio: 'Prof. & Head – Department of AIML, Head – CHOSS, Cambridge Institute of Technology, Bangalore',
+    photoUrl: '/assets/aistudio/dr_varalatchoumy_m_0fa9b371.webp',
     accent: 'blue',
-    socials: {},
+    socials: {
+      linkedin: 'https://www.linkedin.com/in/dr-varalatchoumy-m-8240241a/',
+    },
   },
   {
     id: 'shreya-upadhyay',
